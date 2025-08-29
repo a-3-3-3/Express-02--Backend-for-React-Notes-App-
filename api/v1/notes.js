@@ -1,4 +1,5 @@
 import express from 'express';
+import { authUser } from "../../middleware/authUser.js"
 import { createNote, deleteNote, editNote, getNote } from './controllers/notesController.js';
 
 const router = express.Router();
@@ -11,10 +12,12 @@ router.get("/", (req, res, next) => {
   }
 });
 
+// CRUD notes routes
+
 // Declare a simple array called “members” to temporarily store members
 // let notes = [];
 
-router.post("/notes", createNote);
+router.post("/notes", authUser, createNote);
 // Route to handle POST requests to create a new post
 // router.post("/notes", (req, res, next) => {
 //   try {
@@ -42,7 +45,7 @@ router.post("/notes", createNote);
 //   }
 // });
 
-router.get("/notes", getNote);
+router.get("/notes", authUser, getNote);
 // Route to handle GET requests to read posts
 // router.get("/notes", (req, res, next) => {
 //   try {

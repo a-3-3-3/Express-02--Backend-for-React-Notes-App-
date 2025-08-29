@@ -3,12 +3,14 @@ import { Note } from "../../../models/Note.js"
 // createNote
 export const createNote = async (req, res, next) => {
     const { title, content, tags = [] } = req.body
-    
-    try {
-        const note = await Note.create({ title, content, tags })
 
-        if (!title || !content) {
-            const error = new Error("Title, and content are required!");
+    const userId = req.user._id;
+
+    try {
+        const note = await Note.create({ userId, title, content, tags })
+
+        if (!title || !content || !userId) {
+            const error = new Error("Title, content and userId are required!");
             error.status = 400;
             return next(error)
         }
@@ -25,13 +27,18 @@ export const createNote = async (req, res, next) => {
 
 // getNote
 export const getNote = async (req, res, next) => {
+    if (!req.user || !req.user._id) {
+        const error = new Error("Unauthorized: No user found in request object!");
+        error.status = 401;
+        return next(error);
+    }
     try {
-        const notes = await Note.find().sort({createdOn: -1})
+        const notes = await Note.find({ userId: req.user._id }).sort({createdOn: -1})
 
         res.status(200).json({
             error: false,
             notes,
-            message: "All notes retrieved sucessfully!",
+            message: "All user's notes retrieved sucessfully!",
         })
     } catch (error) {
         next(err);
